@@ -73,7 +73,7 @@ def train(lr, epochs, seed, batch_size=32, patience=10):
     torch.save(best_state, f"model_3d_seed{seed}.pt")
     val_y, val_p = predict(model, val_dl, device)
     test_y, test_p = predict(model, test_dl, device)
-    np.savez(f"preds_3d_seed{seed}.npz", model="3d", seed=seed, lr=lr,
+    np.savez(f"models/preds_3d_seed{seed}.npz", model="3d", seed=seed, lr=lr,
              val_y=val_y, val_prob=val_p, test_y=test_y, test_prob=test_p,
              n_params=n_params, train_time=train_time)
     print(f"best val AUC {best_auc:.4f}, params {n_params}, time {train_time:.0f}s")

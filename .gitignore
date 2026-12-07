@@ -9,3 +9,4 @@ nodule_data/
 outputs/
 *.pt
 presentation/
+.chart-data-*/

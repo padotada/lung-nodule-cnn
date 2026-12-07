@@ -1,4 +1,4 @@
-# Lung nodule CNN implementation, step by step
+# Lung nodule CNN implementation
 
 This project compares a single central slice with three perpendicular central
 slices from each NoduleMNIST3D volume. The implementation is organized into small
@@ -11,6 +11,7 @@ original `lung_nodule_cnn.ipynb` is preserved.
 lung-nodule-multiview-cnn/
 ├── README.md                    # Start here; implementation and commands
 ├── walkthrough.ipynb           # Interactive, step-by-step explanation
+├── analysis_walkthrough.ipynb  # Inspect the five post-training analyses
 ├── lung_nodule_cnn.ipynb        # Your original exploratory notebook
 ├── requirements.txt            # Runtime dependencies
 ├── requirements-dev.txt        # Runtime dependencies plus pytest
@@ -18,6 +19,10 @@ lung-nodule-multiview-cnn/
 ├── inspect_data.py             # Inspect data and save example views
 ├── train.py                    # Run experiments from a JSON configuration
 ├── evaluate.py                 # Explicit final test evaluation
+├── analyze.py                  # Generate all five analyses from saved results
+├── analysis_tools/
+│   ├── __init__.py
+│   └── reporting.py            # Plots, per-seed tables, and indexed examples
 ├── configs/
 │   ├── smoke.json              # Two one-epoch checks
 │   ├── pilot.json              # Two runs, up to five epochs each
@@ -32,12 +37,13 @@ lung-nodule-multiview-cnn/
 │   ├── logging_utils.py        # Files, seeds, environment, run identities
 │   └── experiments.py          # Freeze final runs and evaluate test afterward
 ├── tests/
-│   └── test_pipeline.py        # Synthetic checks of the complete pipeline
+│   ├── test_pipeline.py        # Synthetic checks of the complete pipeline
+│   └── test_analysis.py        # Check reports, thresholds, and sample alignment
 ├── nodule_data/                # Existing dataset cache; ignored by Git
 └── outputs/                    # Generated logs and checkpoints; ignored by Git
 ```
 
-## 0. Select the Python environment
+## Select the Python environment
 
 Run these commands from this project folder in PowerShell:
 
@@ -256,9 +262,66 @@ python evaluate.py --plan outputs/final_plan.json --data-root nodule_data --devi
 This applies the saved weights and validation thresholds, without tuning on test.
 It writes per-run test predictions and metrics plus `test_summary.csv` and
 `test_aggregate.csv`. Mean and sample standard deviation are calculated over seeds.
+The terminal prints compact per-model tables with four decimal places, followed
+by each model's mean and standard deviation in metric rows. The CSV files retain
+all fields and full numeric precision.
 That standard deviation describes training variation on one split, not a population
 confidence interval. A teammate's 3D model should follow the same data and logging
 contracts; the 3D architecture is outside this implementation.
+
+## 9. Generate the five post-training analyses
+
+After the final runs have saved test predictions, run:
+
+```powershell
+python analyze.py --plan outputs/final_plan.json --data-root nodule_data --split test
+```
+
+The command reads saved histories and predictions, verifies the dataset archive
+and all original sample indices/labels, and writes `outputs/analysis/test/`.
+It does not train, perform inference, or fit new thresholds. Every run uses its
+saved validation-selected threshold. The implementation lives in `analysis_tools/`
+so it does not change the training package's frozen source hash.
+
+| Analysis | Generated file | How to read it |
+|---|---|---|
+| Learning curves | `learning_curves.png` | Dashed training loss, solid validation loss; validation ROC-AUC with stars at saved best epochs |
+| Confusion matrices | `confusion_matrices.png` | One matrix per model/seed, with counts and percentages within each true class |
+| ROC and precision-recall | `roc_pr_curves.png` | One line per model/seed, with ROC-AUC/AP and chance/prevalence references |
+| Per-seed comparison | `seed_comparison.png` | Seed dots and mean ± sample SD for ROC-AUC, AP, accuracy, precision, recall, and F1 |
+| Correct/error examples | `<model>_seed<seed>/error_examples.png` | TN, TP, FP, and FN examples with original indices, labels, probabilities, and all three central planes |
+
+Error sheets select the first two original indices in each outcome category,
+using a fixed rule rather than choosing visually striking cases. For single view,
+axis-0 is marked as the model input; the other planes provide context only. Empty
+categories are explicitly marked. These examples illustrate errors, not their
+causes or population frequency. Change `--examples-per-category` from 1 to 5 to
+control sheet size.
+
+CSV files preserve the plot values: `per_seed_metrics.csv`, `aggregate_metrics.csv`,
+`roc_curve_points.csv`, `pr_curve_points.csv`, `classified_predictions.csv`, and
+`error_examples.csv`. Per-seed metrics include completed/best/max epochs, confusion
+counts, the saved threshold, F1 at 0.5, class prevalence, and majority-class baseline
+accuracy. No predictions are pooled across repeated seeds. The final PR endpoint
+has no decision threshold and is empty in CSV; the ROC curve may start with an
+infinite threshold. `analysis_manifest.json` records input file hashes and policies.
+
+To inspect validation predictions instead, even before test evaluation:
+
+```powershell
+python analyze.py --plan outputs/final_plan.json --data-root nodule_data --split val
+```
+
+That report is saved separately in `outputs/analysis/val/`. A final plan and complete
+training logs are required for both commands. Test analysis refuses to generate
+new predictions if they have not already been saved by `evaluate.py`.
+
+Open `analysis_walkthrough.ipynb` to generate and inspect all five analyses in
+order. It is independent of the training notebook, so running all its cells does
+not start training. Use `--output-root` to choose a different report directory.
+Existing report files with matching names are regenerated; training/evaluation
+artifacts are preserved. Keep the current test analyses descriptive, and use
+training/validation evidence for any future experiment choices.
 
 ## Verification and interpretation
 

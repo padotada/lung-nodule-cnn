@@ -1,3 +1,5 @@
+models/
+results/
 .venv/
 venv/
 __pycache__/

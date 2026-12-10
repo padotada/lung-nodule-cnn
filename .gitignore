@@ -10,4 +10,4 @@ outputs/
 *.pt
 presentation/
 .chart-data-*/
-cnn3d_exp/
+.codex/

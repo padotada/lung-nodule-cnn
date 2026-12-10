@@ -1,0 +1,20 @@
+{
+  "stage": "final",
+  "models": [
+    "cnn3d"
+  ],
+  "seeds": [
+    7,
+    21,
+    42
+  ],
+  "training": {
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "batch_size": 32,
+    "max_epochs": 100,
+    "patience": 7,
+    "dropout": 0.0,
+    "positive_weight": 2.925423728813559
+  }
+}

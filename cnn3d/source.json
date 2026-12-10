@@ -1,0 +1,15 @@
+{
+  "repository": "https://github.com/padotada/lung-nodule-cnn",
+  "branch": "feat/3d-cnn",
+  "commit": "2edd587454f62c3b1a6f0da89e5a4d0cbbcfef71",
+  "architecture_source": "branch_original/train_3d.py:make_model",
+  "logging_framework": "Isolated copy of the project's nodule_cnn package",
+  "changes": [
+    "Raw uint8 volumes divided by 255 once, matching the 2D runs",
+    "Seeds 7,21,42; cap 100 epochs; patience 7; weight decay 0.0001, matching latest 2D runs",
+    "Original Conv3d/BatchNorm3d architecture and train-only class weighting retained",
+    "Test split constructed only after all runs and validation thresholds are frozen",
+    "Validation-AUC ties broken by lower validation loss; F1 ties by largest threshold",
+    "Resumable checkpoints, indexed predictions and mean/sample-SD summaries"
+  ]
+}

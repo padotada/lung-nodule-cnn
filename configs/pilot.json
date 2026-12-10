@@ -1,0 +1,13 @@
+{
+  "stage": "pilot",
+  "models": ["single2d", "multiview2d"],
+  "seeds": [7],
+  "training": {
+    "learning_rate": 0.001,
+    "weight_decay": 0.0001,
+    "batch_size": 32,
+    "max_epochs": 30,
+    "patience": 7,
+    "dropout": 0.2
+  }
+}

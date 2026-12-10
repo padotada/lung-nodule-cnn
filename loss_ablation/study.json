@@ -1,0 +1,64 @@
+{
+  "stage": "final",
+  "groups": [
+    {
+      "model": "single2d",
+      "seeds": [
+        7,
+        21,
+        42
+      ],
+      "training": {
+        "learning_rate": 0.001,
+        "weight_decay": 0.0001,
+        "batch_size": 32,
+        "max_epochs": 100,
+        "patience": 7,
+        "dropout": 0.2,
+        "positive_weight": 2.925423728813559
+      },
+      "cpu_threads": 20
+    },
+    {
+      "model": "multiview2d",
+      "seeds": [
+        7,
+        21,
+        42
+      ],
+      "training": {
+        "learning_rate": 0.001,
+        "weight_decay": 0.0001,
+        "batch_size": 32,
+        "max_epochs": 100,
+        "patience": 7,
+        "dropout": 0.2,
+        "positive_weight": 2.925423728813559
+      },
+      "cpu_threads": 20
+    },
+    {
+      "model": "cnn3d",
+      "seeds": [
+        7,
+        21,
+        42
+      ],
+      "training": {
+        "learning_rate": 0.001,
+        "weight_decay": 0.0001,
+        "batch_size": 32,
+        "max_epochs": 100,
+        "patience": 7,
+        "dropout": 0,
+        "positive_weight": 1
+      },
+      "cpu_threads": 2
+    }
+  ],
+  "interpretation": "Exploratory follow-up after earlier test inspection; choices fixed before these runs",
+  "baseline_plans": [
+    "outputs/epochs100/final_plan.json",
+    "cnn3d/outputs/final_plan.json"
+  ]
+}

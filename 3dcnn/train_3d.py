@@ -40,7 +40,6 @@ def train(lr, epochs, seed, batch_size=32, patience=10):
     model = make_model().to(device)
     n_params = sum(p.numel() for p in model.parameters())
 
-    # class weight: upweight the rarer class (malignant is label 1)
     labels = train_ds.labels.squeeze()
     pos_weight = torch.tensor((labels == 0).sum() / (labels == 1).sum(), dtype=torch.float32).to(device)
     criterion = nn.BCEWithLogitsLoss(pos_weight=pos_weight)

@@ -69,6 +69,7 @@ def print_summary(summary):
             print(f"  {metric}: {value}")
         print()
 
+
 if __name__ == "__main__":
     runs = load_all()
     df, summary = results_table(runs)
